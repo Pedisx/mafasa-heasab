@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مفاصاحساب تامین اجتماعی</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="stylesheet" href="https://lib.arvancloud.ir/vazir-font/33.003/UI/Vazirmatn-UI-font-face.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://lib.arvancloud.ir/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --primary: #0f766e;
+    --primary-2: #14b8a6;
+    --accent: #f59e0b;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --bg: #f1f5f9;
+    --white: #ffffff;
+  }
+
+  body {
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #0d9488 100%);
+    color: #fff;
+    padding: 22px 32px 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::after {
+    content: '';
+    position: absolute; left: -60px; top: -80px;
+    width: 260px; height: 260px; border-radius: 50%;
+    background: rgba(255,255,255,.07);
+  }
+  .header-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 20px; flex-wrap: wrap; position: relative; z-index: 1;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-icon {
+    width: 46px; height: 46px; border-radius: 14px;
+    background: rgba(255,255,255,.16);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .brand h1 { font-size: 17px; font-weight: 800; }
+  .brand p { font-size: 12px; opacity: .8; }
+
+  .progress-box { min-width: 240px; }
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 12px; margin-bottom: 6px; opacity: .9;
+  }
+  .progress-track {
+    height: 7px; border-radius: 99px;
+    background: rgba(255,255,255,.2); overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #fde68a, #fbbf24);
+    border-radius: 99px;
+    transition: width .45s cubic-bezier(.2,.8,.2,1);
+  }
+
+  /* ── Layout ── */
+  .layout {
+    max-width: 1200px; margin: 0 auto;
+    padding: 26px 20px 50px;
+    display: grid;
+    grid-template-columns: 1fr 470px;
+    gap: 22px;
+    align-items: start;
+  }
+  .aside { position: sticky; top: 22px; }
+  @media (max-width: 940px) {
+    .layout { grid-template-columns: 1fr; }
+    .aside { position: static; }
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(15,23,42,.05);
+  }
+  .card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .card-head .ico {
+    width: 36px; height: 36px; border-radius: 11px;
+    background: #ccfbf1; color: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .card-head h2 { font-size: 15px; font-weight: 700; }
+  .card-head p { font-size: 12px; color: var(--muted); }
+
+  .sub-title {
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    margin: 20px 0 12px; display: flex; align-items: center; gap: 10px;
+  }
+  .sub-title::after {
+    content: ''; flex: 1; height: 1px; background: #fde68a;
+  }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid .full { grid-column: 1 / -1; }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+
+  /* ── Fields ── */
+  label {
+    display: block; font-size: 12.5px; font-weight: 600;
+    color: var(--ink-2); margin-bottom: 6px;
+  }
+  input {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    font-family: inherit; font-size: 14px; color: var(--ink);
+    background: #f8fafc;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+  }
+  input::placeholder { color: #94a3b8; font-size: 12.5px; }
+  input:focus {
+    border-color: var(--primary-2);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(20,184,166,.15);
+  }
+  input.invalid { border-color: #f87171; background: #fef2f2; }
+
+  .money-wrap { position: relative; }
+  .money-wrap input { padding-left: 62px; font-variant-numeric: tabular-nums; }
+  .unit {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    font-size: 11px; font-weight: 700; color: var(--accent);
+    pointer-events: none;
+  }
+
+  /* ── Preview ── */
+  .sheet-wrap {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(15,23,42,.05);
+  }
+  .paper {
+    position: relative;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    min-height: 540px;
+    padding: 28px 24px;
+    font-size: 13px;
+    line-height: 1.9;
+    color: var(--ink);
+    overflow: hidden;
+  }
+  .paper-empty {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 10px; color: #94a3b8; text-align: center; font-size: 13px;
+  }
+  .paper-empty i { font-size: 40px; color: #cbd5e1; }
+
+  /* ── Document (shared by preview and PDF) ── */
+  .doc { font-family: 'Vazirmatn', Tahoma, sans-serif; direction: rtl; text-align: right; }
+  .doc-head {
+    display: flex; align-items: center; gap: 14px;
+    padding-bottom: 14px; margin-bottom: 22px;
+    border-bottom: 2px solid #ccfbf1;
+  }
+  .doc-logo {
+    width: 46px; height: 46px; border-radius: 13px;
+    background: linear-gradient(135deg, #0f766e, #14b8a6);
+    color: #fff; font-weight: 800; font-size: 20px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .doc-title { font-weight: 800; font-size: 16px; color: #134e4a; }
+  .doc-sub { font-size: 11.5px; color: var(--muted); }
+  .doc p { margin-bottom: 12px; }
+  .doc p.justify { text-align: justify; margin-bottom: 20px; }
+  .doc strong { color: #134e4a; }
+  .doc-tbl {
+    width: 100%; border-collapse: collapse; margin: 6px 0 20px;
+    border: 1px solid #ccfbf1; border-radius: 10px; overflow: hidden;
+  }
+  .doc-tbl td { padding: 8px 12px; border-bottom: 1px solid #e6fffa; vertical-align: top; }
+  .doc-tbl td:first-child { font-weight: 700; color: #115e59; width: 42%; white-space: nowrap; }
+  .doc-tbl tr:nth-child(even) td { background: #f8fafc; }
+  .doc-tbl tr:last-child td { border-bottom: none; }
+  .doc-sig {
+    margin-top: 40px; padding-top: 12px;
+    border-top: 1px solid var(--line);
+    text-align: left; font-size: 12px; color: var(--muted);
+  }
+  .dash { color: #cbd5e1; }
+
+  /* ── Export card ── */
+  .export-card {
+    background: linear-gradient(145deg, #0f766e, #115e59);
+    color: #fff; border: none;
+  }
+  .export-card .card-head .ico { background: rgba(255,255,255,.15); color: #fff; }
+  .export-card .card-head p { color: rgba(255,255,255,.75); }
+  .export-card ul { list-style: none; margin: 16px 0; display: grid; gap: 8px; font-size: 12.5px; }
+  .export-card li { display: flex; align-items: center; gap: 8px; opacity: .85; }
+  .export-card li.done { opacity: 1; }
+  .export-card li i { width: 16px; text-align: center; }
+
+  .btn-export {
+    width: 100%; padding: 14px; border: none; border-radius: 12px;
+    background: #fff; color: var(--primary);
+    font-family: inherit; font-size: 15px; font-weight: 800;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: transform .15s, box-shadow .2s, opacity .2s;
+    box-shadow: 0 10px 24px -10px rgba(0,0,0,.4);
+  }
+  .btn-export:hover:not(:disabled) { transform: translateY(-2px); }
+  .btn-export:disabled { opacity: .7; cursor: wait; }
+
+  .btn-ghost {
+    font-family: inherit; font-size: 13px; font-weight: 700;
+    color: #fff; background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.3);
+    padding: 9px 16px; border-radius: 10px; cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,.25); }
+
+  .spin {
+    width: 15px; height: 15px; border-radius: 50%;
+    border: 2.5px solid rgba(15,118,110,.25);
+    border-top-color: var(--primary);
+    animation: rot .7s linear infinite;
+  }
+  @keyframes rot { to { transform: rotate(360deg); } }
+
+  /* ── Toasts ── */
+  .toasts {
+    position: fixed; bottom: 20px; left: 20px; z-index: 999;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .toast {
+    background: #0f172a; color: #fff;
+    padding: 12px 16px; border-radius: 12px;
+    font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 14px 30px -10px rgba(0,0,0,.45);
+    animation: toastIn .3s cubic-bezier(.2,.8,.2,1);
+    transition: opacity .3s, transform .3s;
+  }
+  .toast.out { opacity: 0; transform: translateY(8px); }
+  .toast i.ok { color: #4ade80; }
+  .toast i.err { color: #f87171; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(12px); } }
+
+  footer {
+    text-align: center; padding: 18px; font-size: 12px; color: var(--muted);
+  }
+
+  /* ── Off-screen render target for PDF ── */
+  #renderTarget {
+    position: fixed; left: -10000px; top: 0;
+    width: 794px; padding: 60px;
+    background: #fff;
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    font-size: 15px; line-height: 2;
+    color: #0f172a;
+    z-index: -1;
+  }
+  #renderTarget .doc-title { font-size: 20px; }
+  #renderTarget .doc-sub { font-size: 13px; }
+  #renderTarget .doc-logo { width: 54px; height: 54px; font-size: 24px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-file-shield"></i></div>
+      <div>
+        <h1>مفاصاحساب تامین اجتماعی</h1>
+        <p>سامانه تولید نامه</p>
+      </div>
+    </div>
+    <div class="progress-box">
+      <div class="progress-label">
+        <span>پیشرفت تکمیل فرم</span>
+        <span id="progressText">۰٪</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- Form -->
+  <div>
+    <section class="card">
+      <div class="card-head">
+        <div class="ico"><i class="fa-solid fa-building-columns"></i></div>
+        <div>
+          <h2>اطلاعات اداری</h2>
+          <p>شعبه و تاریخ نامه</p>
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="branch">شعبه تامین اجتماعی <span style="color:#dc2626">*</span></label>
+          <input id="branch" type="text" placeholder="مثال: یک ساری">
+        </div>
+        <div>
+          <label for="date">تاریخ نامه</label>
+          <input id="date" type="text" placeholder="مثال: ۱۴۰۳/۰۱/۰۱">
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="ico"><i class="fa-solid fa-file-contract"></i></div>
+        <div>
+          <h2>اطلاعات قرارداد</h2>
+          <p>طرفین، جزئیات و بازه زمانی</p>
+        </div>
+      </div>
+
+      <div class="sub-title">طرفین قرارداد</div>
+      <div class="grid">
+        <div>
+          <label for="employer">واگذارنده (کارفرما)</label>
+          <input id="employer" type="text" placeholder="مثال: شرکت توزیع برق استان مازندران">
+        </div>
+        <div>
+          <label for="companyName">نام شرکت پیمانکار <span style="color:#dc2626">*</span></label>
+          <input id="companyName" type="text" placeholder="مثال: کیان گستر نوین طبرستان">
+        </div>
+      </div>
+
+      <div class="sub-title">جزئیات قرارداد</div>
+      <div class="grid">
+        <div>
+          <label for="contractNumber">شماره قرارداد <span style="color:#dc2626">*</span></label>
+          <input id="contractNumber" type="text" placeholder="مثال: ۴۰۳۰۱۱۴۵۸۷">
+        </div>
+        <div>
+          <label for="subject">موضوع</label>
+          <input id="subject" type="text" placeholder="مثال: تامین برق">
+        </div>
+        <div class="full">
+          <label for="workshopCode">کد کارگاهی</label>
+          <input id="workshopCode" type="text" placeholder="مثال: ۱۴۸۵۱۱۰۰۲۲/۰۰">
+        </div>
+      </div>
+
+      <div class="sub-title">بازه زمانی</div>
+      <div class="grid">
+        <div>
+          <label for="startDate">تاریخ شروع</label>
+          <input id="startDate" type="text" placeholder="مثال: ۱۴۰۲/۰۶/۰۱">
+        </div>
+        <div>
+          <label for="endDate">تاریخ پایان</label>
+          <input id="endDate" type="text" placeholder="مثال: ۱۴۰۳/۰۶/۰۱">
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="ico"><i class="fa-solid fa-coins"></i></div>
+        <div>
+          <h2>اطلاعات مالی</h2>
+          <p>مبالغ به‌صورت خودکار سه‌رقم‌سه‌رقم می‌شوند</p>
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="contractAmount">مبلغ قرارداد</label>
+          <div class="money-wrap">
+            <input id="contractAmount" data-money type="text" inputmode="numeric" placeholder="۲,۵۰۰,۰۰۰,۰۰۰">
+            <span class="unit">ریال</span>
+          </div>
+        </div>
+        <div>
+          <label for="totalAmount">مبلغ کل صورت وضعیت</label>
+          <div class="money-wrap">
+            <input id="totalAmount" data-money type="text" inputmode="numeric" placeholder="۲,۳۵۰,۰۰۰,۰۰۰">
+            <span class="unit">ریال</span>
+          </div>
+        </div>
+        <div>
+          <label for="materialCost">بهای لوازم</label>
+          <div class="money-wrap">
+            <input id="materialCost" data-money type="text" inputmode="numeric" placeholder="۱,۸۵۰,۰۰۰,۰۰۰">
+            <span class="unit">ریال</span>
+          </div>
+        </div>
+        <div>
+          <label for="laborCost">دستمزد</label>
+          <div class="money-wrap">
+            <input id="laborCost" data-money type="text" inputmode="numeric" placeholder="۵۰۰,۰۰۰,۰۰۰">
+            <span class="unit">ریال</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Side -->
+  <aside class="aside">
+    <section class="sheet-wrap">
+      <div class="card-head" style="margin-bottom:12px;">
+        <div class="ico"><i class="fa-regular fa-file-lines"></i></div>
+        <div>
+          <h2>پیش‌نمایش نامه</h2>
+          <p>به‌روزرسانی خودکار هنگام تایپ</p>
+        </div>
+        <button class="btn-ghost" style="margin-right:auto;color:var(--primary);background:#f0fdfa;border-color:#99f6e4;" onclick="updatePreview()">
+          <i class="fa-solid fa-rotate"></i> به‌روزرسانی
+        </button>
+      </div>
+      <div class="paper" id="paper">
+        <div class="paper-empty" id="paperEmpty">
+          <i class="fa-regular fa-file-lines"></i>
+          <span>فیلدها را پر کنید<br>نامه اینجا نمایش داده می‌شود</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card export-card">
+      <div class="card-head">
+        <div class="ico"><i class="fa-solid fa-file-pdf"></i></div>
+        <div>
+          <h2>خروجی PDF</h2>
+          <p>پس از بررسی پیش‌نمایش دانلود کنید</p>
+        </div>
+      </div>
+
+      <ul id="checklist">
+        <li data-k="branch"><i class="fa-regular fa-circle"></i> شعبه</li>
+        <li data-k="companyName"><i class="fa-regular fa-circle"></i> نام شرکت پیمانکار</li>
+        <li data-k="contractNumber"><i class="fa-regular fa-circle"></i> شماره قرارداد</li>
+      </ul>
+
+      <button class="btn-export" id="exportBtn" onclick="generatePDF()">
+        <i class="fa-solid fa-file-arrow-down" id="exportIcon"></i>
+        <span id="exportText">دانلود فایل PDF</span>
+      </button>
+    </section>
+  </aside>
+</main>
+
+<footer>
+  <i class="fa-solid fa-shield-halved"></i>
+  تمامی اطلاعات به‌صورت محلی در مرورگر شما پردازش می‌شوند
+</footer>
+
+<div class="toasts" id="toasts"></div>
+<div id="renderTarget"></div>
+
+<script>
+const { jsPDF } = window.jspdf;
+
+const TEXT_IDS  = ['branch','date','employer','companyName','contractNumber',
+                   'subject','workshopCode','startDate','endDate'];
+const MONEY_IDS = ['contractAmount','totalAmount','materialCost','laborCost'];
+const ALL_IDS   = [...TEXT_IDS, ...MONEY_IDS];
+const REQUIRED  = ['branch','companyName','contractNumber'];
+
+/* ── Digit helpers ── */
+const FA = '۰۱۲۳۴۵۶۷۸۹';
+const AR = '٠١٢٣٤٥٦٧٨٩';
+
+function toEn(s) {
+  return s.replace(/[۰-۹]/g, d => FA.indexOf(d))
+          .replace(/[٠-٩]/g, d => AR.indexOf(d));
+}
+function digitsOnly(s) { return toEn(s).replace(/\D/g, ''); }
+function group(d)      { return d.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function toFa(s)       { return s.replace(/\d/g, d => FA[d]); }
+
+/* ── Money input formatting (keeps caret position) ── */
+function formatMoney(el) {
+  const raw = el.value;
+  const caret = el.selectionStart ?? raw.length;
+  const digitsBeforeCaret = digitsOnly(raw.slice(0, caret)).length;
+
+  const d = digitsOnly(raw);
+  const formatted = d ? toFa(group(d)) : '';
+  el.value = formatted;
+
+  let count = 0, pos = 0;
+  while (pos < formatted.length && count < digitsBeforeCaret) {
+    if (/[۰-۹]/.test(formatted[pos])) count++;
+    pos++;
+  }
+  el.setSelectionRange(pos, pos);
+}
+
+/* ── Read values ── */
+function getValues() {
+  const out = {};
+  ALL_IDS.forEach(id => {
+    const raw = document.getElementById(id).value.trim();
+    out[id] = MONEY_IDS.includes(id) ? digitsOnly(raw) : raw;
+  });
+  return out;
+}
+
+function rial(n) { return n ? toFa(group(n)) + ' ریال' : ''; }
+
+/* ── Progress & checklist ── */
+function updateProgress() {
+  const v = getValues();
+  const filled = ALL_IDS.filter(id => v[id]).length;
+  const pct = Math.round(filled / ALL_IDS.length * 100);
+
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = toFa(String(pct)) + '٪';
+
+  document.querySelectorAll('#checklist li').forEach(li => {
+    const ok = !!v[li.dataset.k];
+    li.classList.toggle('done', ok);
+    li.querySelector('i').className = ok ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle';
+  });
+}
+
+/* ── Document template (shared by preview and PDF) ── */
+function buildDoc(v) {
+  const rows = [
+    ['واگذارنده (کارفرما)', v.employer],
+    ['پیمانکار', v.companyName ? 'شرکت ' + v.companyName : ''],
+    ['موضوع قرارداد', v.subject],
+    ['شماره قرارداد', v.contractNumber],
+    ['کد کارگاهی', v.workshopCode],
+    ['تاریخ شروع', v.startDate],
+    ['تاریخ پایان', v.endDate],
+    ['مبلغ قرارداد', rial(v.contractAmount)],
+    ['مبلغ کل صورت وضعیت', rial(v.totalAmount)],
+    ['بهای لوازم', rial(v.materialCost)],
+    ['دستمزد', rial(v.laborCost)],
+  ];
+
+  const tableRows = rows.map(([label, val]) =>
+    `<tr><td>${label}</td><td>${val || '<span class="dash">—</span>'}</td></tr>`
+  ).join('');
+
+  return `
+
+
+  <p><strong>ریاست محترم تامین اجتماعی شعبه ${v.branch || '___'}</strong></p>
+  <p>باسلام و احترام،</p>
+  <p class="justify">
+    پیرو نامه مورخه <strong>${v.date || '___'}</strong>، خواهشمند است دستور فرمایید با عنایت به
+    اطلاعات مطروحه ذیل در جهت صدور مفاصاحساب قرارداد شماره
+    <strong>${v.contractNumber || '___'}</strong> شرکت
+    <strong>${v.companyName || '___'}</strong> اقدام مقتضی معمول گردد.
+  </p>
+
+  <table class="doc-tbl">${tableRows}</table>
+
+  <p>تهیه مصالح بر عهده پیمانکار بوده است.</p>
+  <p>درصد پروژه به صورت مکانیکی انجام پذیرفته است.</p>
+
+  <div class="doc-sig">امضای واگذارنده</div>
+</div>`;
+}
+
+/* ── Live preview ── */
+function hasAnyInput(v) { return ALL_IDS.some(id => v[id]); }
+
+function updatePreview() {
+  const v = getValues();
+  const paper = document.getElementById('paper');
+  const empty = document.getElementById('paperEmpty');
+
+  if (!hasAnyInput(v)) {
+    paper.innerHTML = '';
+    paper.appendChild(empty);
+    return;
+  }
+  if (empty && empty.parentNode) empty.remove();
+  paper.innerHTML = buildDoc(v);
+}
+
+/* ── Toasts ── */
+function toast(type, msg) {
+  const wrap = document.getElementById('toasts');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  const icon = type === 'ok' ? 'fa-circle-check ok'
+             : type === 'err' ? 'fa-circle-exclamation err'
+             : 'fa-circle-notch fa-spin';
+  t.innerHTML = `<i class="fa-solid ${icon}"></i><span>${msg}</span>`;
+  wrap.appendChild(t);
+  if (type !== 'run') {
+    setTimeout(() => {
+      t.classList.add('out');
+      setTimeout(() => t.remove(), 300);
+    }, 3000);
+  }
+  return t;
+}
+
+/* ── PDF export ── */
+async function generatePDF() {
+  const v = getValues();
+
+  // Required-field validation
+  const missing = REQUIRED.filter(id => !v[id]);
+  REQUIRED.forEach(id => {
+    document.getElementById(id).classList.toggle('invalid', !v[id]);
+  });
+  if (missing.length) {
+    toast('err', 'شعبه، نام شرکت پیمانکار و شماره قرارداد الزامی است.');
+    document.getElementById(missing[0]).focus();
+    return;
+  }
+
+  const btn = document.getElementById('exportBtn');
+  const icon = document.getElementById('exportIcon');
+  const text = document.getElementById('exportText');
+  const loading = toast('run', 'در حال تولید PDF ...');
+
+  btn.disabled = true;
+  icon.className = 'spin';
+  text.textContent = 'در حال تولید...';
+
+  const rt = document.getElementById('renderTarget');
+
+  try {
+    // Make sure Vazirmatn is fully loaded before rasterizing
+    await document.fonts.load('400 16px "Vazirmatn"');
+    await document.fonts.load('700 16px "Vazirmatn"');
+    await document.fonts.ready;
+
+    rt.innerHTML = buildDoc(v);
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+    const canvas = await html2canvas(rt, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      logging: false,
+      windowWidth: rt.offsetWidth
+    });
+
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new jsPDF('p', 'pt', 'a4');
+    const pw = pdf.internal.pageSize.getWidth();
+    const ph = pdf.internal.pageSize.getHeight();
+    const imgH = canvas.height * (pw / canvas.width);
+
+    let y = 0;
+    while (y < imgH) {
+      if (y > 0) pdf.addPage();
+      pdf.addImage(imgData, 'PNG', 0, -y, pw, imgH);
+      y += ph;
+    }
+
+    const safe = s => s.replace(/[\\/:*?"<>|]/g, '');
+    pdf.save(`مفاصاحساب_${safe(v.companyName)}_${safe(v.contractNumber)}.pdf`);
+
+    loading.remove();
+    toast('ok', 'فایل PDF با موفقیت دانلود شد.');
+  } catch (err) {
+    console.error(err);
+    loading.remove();
+    toast('err', 'خطا در تولید PDF. دوباره تلاش کنید.');
+  } finally {
+    rt.innerHTML = '';
+    btn.disabled = false;
+    icon.className = 'fa-solid fa-file-arrow-down';
+    text.textContent = 'دانلود فایل PDF';
+  }
+}
+
+/* ── Events ── */
+let previewTimer;
+ALL_IDS.forEach(id => {
+  const el = document.getElementById(id);
+
+  el.addEventListener('input', () => {
+    if (MONEY_IDS.includes(id)) formatMoney(el);
+    el.classList.remove('invalid');
+    updateProgress();
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(updatePreview, 300);
+  });
+
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Enter') updatePreview();
+  });
+});
+
+updateProgress();
+</script>
+</body>
+</html>
